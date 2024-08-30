@@ -1,0 +1,32 @@
+version: "3"
+services:
+    elasticsearch:
+        image: "docker.elastic.co/elasticsearch/elasticsearch:7.2.0"
+        environment:
+            - "cluster.name=es-docker-cluster"
+            - "http.host=0.0.0.0"
+            - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+            - "discovery.type=single-node"
+        ports:
+            - "9200:9200"
+        volumes:
+            - elasticsearch_data:/usr/share/elasticsearch/data
+
+    kibana:
+        image: "docker.elastic.co/kibana/kibana:7.2.0"
+        environment:
+            - SERVER_PORT=35601
+            - SERVER_BASEPATH=/kibana
+            - ELASTICSEARCH_HOSTS=["http://172.17.0.1:9200"]
+        network_mode: host
+
+    filebeat:
+        image: "docker.elastic.co/beats/filebeat:7.2.0"
+        user: root
+        volumes:
+            - ${ROOT_DIR}/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+            - /data/docker/containers:/var/lib/docker/containers:ro
+            - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+    elasticsearch_data:
